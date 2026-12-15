@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cemova · The chemistry behind every concrete mix</title>
+<meta name="description" content="Cemova predicts how a low-carbon concrete mix will perform from the chemistry of its raw materials, before it is mixed. Less binder, lower CO₂, faster qualification of new materials.">
+<meta name="theme-color" content="#16273A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 193'%3E%3Cpath d='M170.42 34.47C136.162-6.35624 75.2938-11.6807 34.4675 22.5775-6.3587 56.8358-11.6831 117.704 22.5751 158.53 56.8333 199.356 117.701 204.681 158.528 170.422 162.83 166.812 166.81 162.833 170.42 158.53L146.69 138.62C123.428 166.338 82.1003 169.95 54.3826 146.687 26.6649 123.425 23.053 82.0977 46.3152 54.38 69.5774 26.6623 110.905 23.0504 138.623 46.3126 141.541 48.762 144.241 51.4614 146.69 54.38Z' fill='%2316273A'/%3E%3Ccircle cx='179.9' cy='96.5' r='19.06' fill='%23C97B4A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+{{STYLE}}
+
+/* ===== v3 additions ===== */
+/* solution rows */
+.ways{display:block;margin-top:72px}
+.way{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:center;padding:56px 0;border-top:1px solid var(--line)}
+.way+.way{padding:56px 0;border-left:0}
+.way:last-child{border-bottom:1px solid var(--line)}
+.way .chart-card,.way .screen-card{margin:0}
+@media (max-width:1020px){.way{grid-template-columns:1fr;gap:28px}.way+.way{margin-top:0;padding:48px 0}}
+/* mix widget */
+.mixwidget{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;margin-top:18px}
+.mixwidget.problem{grid-template-columns:1.25fr .75fr}
+.mw-table{font-size:14px}
+.mw-row{display:grid;grid-template-columns:86px 1fr 58px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.mw-row.head{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel);padding-bottom:8px}
+.mw-row .sec{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--steel)}
+.mw-row .mat{font-weight:500;color:var(--navy);white-space:nowrap}
+.mw-row .kg{font-family:var(--mono);font-size:12.5px;color:var(--body);text-align:right}
+.mw-row.fade .mat,.mw-row.fade .kg{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(127,151,171,.5)}
+.mw-row.alt{cursor:pointer;transition:background .25s}
+.mw-row.alt .mat{display:flex;align-items:center;gap:10px}
+.mw-row.alt .mat::before{content:"";width:12px;height:12px;border:1px solid var(--steel);border-radius:50%;flex:none;transition:all .25s}
+.mw-row.alt:hover{background:rgba(201,123,74,.05)}
+.mw-row.alt.on .mat::before{background:var(--copper);border-color:var(--copper);box-shadow:inset 0 0 0 2px #fff}
+.mw-row.alt.on{background:rgba(201,123,74,.08)}
+.mw-note{font-family:var(--mono);font-size:11px;color:var(--steel);margin-top:12px;letter-spacing:.04em}
+.mw-rhs{border-left:1px solid var(--line);padding-left:24px;display:flex;flex-direction:column;justify-content:center}
+.mw-rhs .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel);margin-bottom:10px}
+.mw-q{display:grid;gap:8px}
+.mw-q div{display:flex;justify-content:space-between;font-size:14px;color:var(--body);border-bottom:1px solid var(--line);padding:7px 0}
+.mw-q div b{font-family:var(--mono);font-weight:500;color:var(--copper);font-size:16px}
+.mw-q .msg{font-size:13.5px;color:var(--navy);margin-top:14px;border:0;display:block;line-height:1.5}
+.mw-rhs .t .mw-sel{color:var(--copper)}
+.mw-q.flash div b{animation:qflash .9s var(--ease)}
+.mw-q.flash div:nth-child(2) b{animation-delay:.08s}.mw-q.flash div:nth-child(3) b{animation-delay:.16s}.mw-q.flash div:nth-child(4) b{animation-delay:.24s}.mw-q.flash div:nth-child(5) b{animation-delay:.32s}
+@keyframes qflash{0%{opacity:0;transform:translateY(-6px) scale(1.3)}60%{opacity:1;transform:none}100%{opacity:1}}
+.mw-nodata{font-family:var(--mono);font-size:11px;color:var(--steel);margin-top:14px;letter-spacing:.04em}
+.mw-rhs svg{width:100%;height:auto}
+.mw-verdict{margin-top:10px;font-size:14px;color:var(--navy);line-height:1.5}
+.mw-verdict b{font-family:var(--mono);font-weight:500;color:var(--copper)}
+.mw-verdict small{display:block;color:var(--body);font-size:13px;margin-top:2px}
+.cpanel .mixwidget{grid-template-columns:1fr;margin-top:0}
+.cpanel .mw-rhs{border-left:0;padding-left:0}
+.cpanel .mw-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.cpanel .mw-chip{font:500 13px var(--sans);padding:7px 12px;border:1px solid var(--slate);border-radius:3px;background:transparent;color:var(--dim);cursor:pointer}
+.cpanel .mw-chip.on{border-color:var(--copper);color:var(--off);background:rgba(201,123,74,.15)}
+.cpanel .mw-rhs .t{color:var(--steel)}
+.cpanel .mw-verdict{color:var(--off)}.cpanel .mw-verdict small{color:var(--sub)}
+@media (max-width:620px){.mixwidget,.mixwidget.problem{grid-template-columns:1fr}.mw-rhs{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}}
+
+
+.eyebrow{font-size:18px;letter-spacing:.18em;font-weight:500}
+.eyebrow::before{display:none}
+.modal .eyebrow{font-size:13px}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.modal-bg{position:absolute;inset:0;background:rgba(15,31,48,.72);backdrop-filter:blur(4px)}
+.modal-box{position:relative;background:var(--off);color:var(--navy);border-radius:10px;padding:40px 44px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 40px 80px -20px rgba(0,0,0,.5);animation:fadein .35s var(--ease)}
+.modal-box h3{font-size:30px;margin-top:14px}
+.modal-box>p{color:var(--body);margin-top:10px}
+.modal-x{position:absolute;right:18px;top:14px;background:none;border:0;font-size:28px;line-height:1;color:var(--steel);cursor:pointer}
+.modal form{margin-top:24px;display:grid;gap:14px}
+.modal .f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.modal label{display:block;font-size:13px;font-weight:500;color:var(--navy)}
+.modal label span{color:var(--steel);font-weight:400}
+.modal input,.modal textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:3px;background:#fff;font:inherit;font-size:15px;color:var(--navy)}
+.modal input:focus,.modal textarea:focus{outline:none;border-color:var(--copper);box-shadow:0 0 0 3px rgba(201,123,74,.18)}
+.modal .btn{justify-content:center;margin-top:6px;border:0;cursor:pointer}
+.fnote{font-size:12.5px;color:var(--steel)}
+.fmsg{font-size:14.5px;padding:12px 14px;border-radius:3px;background:rgba(201,123,74,.12);color:var(--navy)}
+@media (max-width:620px){.modal .f2{grid-template-columns:1fr}.modal-box{padding:28px 22px}}
+
+section{padding:140px 0}
+.intro{display:block}
+.intro h2{max-width:none;font-size:clamp(34px,4.4vw,58px)}
+.intro .lead{margin-top:24px;max-width:none}
+h2.wide{max-width:none;font-size:clamp(34px,4.4vw,58px)}
+h2{max-width:none}
+.mission{max-width:none}
+.prob h3{max-width:none}
+.lead.wide{max-width:none}
+.dark .intro .lead{color:var(--sub)}
+
+/* hero */
+.hero{min-height:90vh;display:flex;align-items:center;padding:150px 0 110px}
+.hero-top{grid-template-columns:1fr 1fr;gap:40px}
+.hero h1{max-width:14ch;font-size:clamp(44px,5.6vw,78px)}
+#mixnet{width:100%;aspect-ratio:1/1;max-height:620px;display:block}
+.hero .ctas{margin-top:44px}
+.scrollhint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--steel);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:10px}
+.scrollhint i{width:1px;height:38px;background:linear-gradient(var(--copper),transparent);display:block;animation:drop 1.8s ease-in-out infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* product */
+.vidwrap{margin-top:110px;position:relative}
+.vidframe{background:var(--deep);border-radius:12px;padding:14px;box-shadow:0 60px 120px -40px rgba(22,39,58,.45)}
+.vidframe .bar{display:flex;align-items:center;gap:7px;padding:0 4px 12px}
+.vidframe .bar i{width:9px;height:9px;border-radius:50%;background:var(--slate)}
+.vidframe .bar span{margin-left:12px;font-family:var(--mono);font-size:11.5px;color:var(--steel);background:rgba(46,74,102,.35);padding:3px 12px;border-radius:4px}
+.vidframe video{width:100%;aspect-ratio:1280/692;object-fit:cover;border-radius:6px;background:#fff}
+.vidcap{display:flex;justify-content:space-between;gap:24px;margin-top:22px;font-size:14.5px;color:var(--body);flex-wrap:wrap}
+.vidcap .mono{color:var(--steel);font-size:12.5px;letter-spacing:.08em}
+.way .num{font-family:var(--mono);font-size:13px;color:var(--copper);letter-spacing:.16em}
+.way .tag{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--steel);margin-left:12px}
+.way h3{font-size:38px;margin-top:18px;max-width:none}
+.way p{color:var(--body);margin-top:20px;font-size:19px;max-width:none;line-height:1.6}
+
+/* how it works */
+.how .intro{align-items:start}
+.engine{margin-top:72px;border:1px solid var(--slate);border-radius:10px;background:linear-gradient(180deg,rgba(15,31,48,.9),rgba(15,31,48,.6));padding:36px 36px 12px;position:relative;overflow:hidden}
+.engine::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(143,166,188,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(143,166,188,.05) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+#engine{width:100%;height:auto;display:block;position:relative}
+.flow{stroke-dasharray:5 9;animation:dash 1.4s linear infinite}
+#engine .num{filter:blur(2.2px);opacity:.85}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.spin{transform-origin:600px 265px;animation:spin 24s linear infinite}
+.spin2{transform-origin:600px 265px;animation:spin 40s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+.ctrl{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;margin-top:18px;padding-top:22px;border-top:1px solid var(--slate);position:relative}
+.ctrl label{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel)}
+.ctrl output{font-family:var(--mono);font-size:14px;color:var(--off);min-width:12ch;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2px;background:var(--slate);border-radius:1px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--copper);border:3px solid var(--navy);box-shadow:0 0 0 1px var(--copper);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--copper);border:3px solid var(--navy);box-shadow:0 0 0 1px var(--copper);cursor:pointer}
+.stepsrow{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:56px}
+.stepsrow div{border-top:1px solid var(--slate);padding-top:18px}
+.stepsrow .k{font-family:var(--mono);font-size:12px;color:var(--copper);letter-spacing:.16em}
+.stepsrow h3{font-size:20px;margin-top:10px}
+.stepsrow p{color:var(--sub);font-size:16px;margin-top:8px;max-width:none}
+
+/* different */
+.compare{margin-top:72px}
+
+
+
+
+/* customers v4 */
+.ctabs{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:64px}
+.ctab{display:block;border:0;border-top:2px solid var(--line);padding:24px 0 0;text-align:left;background:none;cursor:pointer;font-family:inherit;color:var(--navy);transition:border-color .3s}
+.ctab .n{font-family:var(--mono);font-size:13px;color:var(--steel);display:block;margin-bottom:10px}
+.ctab h3{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.1;transition:color .3s}
+.ctab small{display:block;font-family:var(--sans);font-size:14.5px;color:var(--steel);margin-top:8px}
+.ctab.on{border-top-color:var(--copper)}
+.ctab.on .n{color:var(--copper)}
+.ctab:not(.on) h3{color:var(--steel)}
+.ctab:hover:not(.on) h3{color:var(--navy)}
+.cpanel{margin-top:40px;background:var(--navy);color:var(--off);border-radius:10px;padding:56px 56px 48px;position:relative;overflow:hidden}
+.cpanel .wm{position:absolute;right:24px;top:-40px;font-family:var(--serif);font-size:320px;line-height:1;color:rgba(201,123,74,.08);pointer-events:none;user-select:none}
+.cpanel .fade{display:grid;grid-template-columns:1fr 1.15fr;gap:64px;align-items:center;animation:fadein .5s var(--ease);position:relative}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cpanel .ill svg{width:100%;height:auto}
+.cpanel h3{font-size:36px;max-width:none;line-height:1.15}
+.cpanel p{color:var(--sub);margin-top:18px;max-width:56ch;font-size:17.5px;line-height:1.6}
+.cpanel ul{list-style:none;margin-top:28px;display:grid;gap:14px}
+.cpanel li{display:flex;gap:14px;align-items:baseline;font-size:17px}
+.cpanel li .sq{transform:translateY(-1px)}
+.cpanel .pcta{margin-top:34px;text-align:left}
+.cq{margin-top:44px;padding-top:30px;border-top:1px solid var(--slate);position:relative}
+.cq p{font-family:var(--serif);font-size:26px;line-height:1.35;max-width:none;color:var(--off);margin:0}
+.cq figcaption{font-family:var(--mono);font-size:13px;color:var(--steel);margin-top:14px;letter-spacing:.04em}
+.cprog{position:absolute;left:0;bottom:0;height:3px;background:var(--copper);width:0}
+.cprog.run{animation:prog 6s linear forwards}
+@keyframes prog{to{width:100%}}
+/* value v4 */
+.valgrid{display:grid;grid-template-columns:.9fr 1.1fr;gap:72px;margin-top:64px;align-items:center}
+.bignum{font-family:var(--mono);font-size:clamp(64px,8vw,112px);font-weight:500;line-height:.95;letter-spacing:-.03em}
+.bignum small{display:block;font-family:var(--sans);font-size:20px;letter-spacing:0;color:var(--off);margin-top:18px}
+.valnote{color:var(--sub);margin-top:22px;font-size:16px;max-width:44ch}
+.calc{margin-top:34px;padding-top:24px;border-top:1px solid var(--slate);display:grid;grid-template-columns:auto 1fr;gap:14px 22px;align-items:center;max-width:460px}
+.calc label{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel)}
+.calc .res{font-family:var(--mono);font-size:22px;color:var(--off)}
+.calc .res small{font-size:12px;color:var(--steel);display:block;letter-spacing:.06em;margin-top:2px}
+#cube{width:100%;height:auto;display:block}
+/* pilot v4 */
+.track{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:32px;margin-top:72px;position:relative}
+.track::before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:var(--line)}
+.track li{position:relative;padding-top:34px}
+.track li::before{content:"";position:absolute;left:0;top:4px;width:11px;height:11px;background:var(--copper)}
+.track .s{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--copper)}
+.track h3{font-size:21px;margin-top:10px;line-height:1.25;min-height:54px}
+.track p{color:var(--body);font-size:15.5px;margin-top:10px}
+.promises3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:80px}
+.promises3 .promise{display:block;padding:32px 30px}
+.promises3 .ic{margin-bottom:20px}
+.promises3 h3{font-size:22px}
+.promises3 p{font-size:15.5px;margin-top:10px}
+@media (max-width:1020px){
+  .ctabs,.cpanel .fade,.valgrid,.promises3{grid-template-columns:1fr}
+  .track{grid-template-columns:1fr 1fr;row-gap:40px}
+  .track::before{display:none}
+  .cpanel{padding:36px 28px}
+}
+@media (max-width:620px){.track{grid-template-columns:1fr}.cpanel .wm{font-size:200px}}
+
+@media (max-width:1020px){
+  .hero-top,.ways{grid-template-columns:1fr}
+  .intro{gap:20px}
+  .stepsrow{grid-template-columns:1fr 1fr}
+  .hero{min-height:0}
+  #mixnet{max-height:380px}
+  .scrollhint{display:none}
+}
+@media (max-width:620px){
+  section{padding:90px 0}
+  .stepsrow{grid-template-columns:1fr}
+  .ctrl{grid-template-columns:1fr;gap:12px}
+  .ctrl output{text-align:left}
+  .cpanel{padding:30px 24px}
+  .ctab h3{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a href="#top" class="logo" aria-label="Cemova home">{{LOGO}}</a>
+    <ul>
+      <li><a href="#product">Solution</a></li>
+      <li><a href="#customers">Customers</a></li>
+      <li><a href="#company">Company</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="right">
+      <a class="login" href="https://app.cemova.eu" target="_blank" rel="noopener">Log in</a>
+      <a class="btn btn-copper" href="mailto:info@cemova.eu?subject=Cemova%20demo">Book a demo <span class="arr">→</span></a>
+    </div>
+    <button class="burger" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero dark" id="top">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <h1 class="rv d1">The chemistry behind every concrete mix.</h1>
+        <p class="sub rv d2">Cemova predicts how concrete will perform from the chemistry and physical properties of its raw materials. The result: better mix designs at lower cost, and faster screening of new supplementary materials.</p>
+        <div class="ctas rv d3">
+          <a class="btn btn-copper" href="mailto:info@cemova.eu?subject=Cemova%20demo">Book a demo <span class="arr">→</span></a>
+        </div>
+      </div>
+      <div class="rv d2">
+        <canvas id="mixnet" aria-hidden="true"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="scrollhint"><span>Scroll</span><i></i></div>
+</header>
+
+{{PROBLEM}}
+
+<!-- ============ PRODUCT ============ -->
+<section id="product" style="padding-top:0">
+  <div class="wrap">
+    <span class="eyebrow rv">Solution</span>
+    <h2 class="rv d1 wide">Know how a mix performs before it is mixed.</h2>
+    <p class="lead rv d2 wide">Cemova is a recipe optimiser built on physics-informed machine learning. By starting from the chemistry, we do not rely on integration with your full batch history and can deliver value from day one. Set your specification, and it returns the lowest-cost or lowest-CO₂ recipe that meets it.</p>
+
+    <div class="ways">
+      <article class="way rv">
+        <div>
+          <span class="num">01</span><span class="tag">Precision concrete</span>
+          <h3>Meet every spec with less binder</h3>
+          <p>Our tool predicts the strength of each mix before it is batched, so the overdesign can come down while every requirement is still met.</p>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <span class="t">Spread of achieved strength, one mix design</span>
+            <div class="toggle" role="tablist">
+              <button class="on" data-mode="today">Today</button>
+              <button data-mode="now">Immediate impact of Cemova</button>
+              <button data-mode="long">Long-term impact of Cemova</button>
+            </div>
+          </div>
+          <svg id="dist2" viewBox="0 0 640 300" aria-label="Strength distribution with Cemova"></svg>
+          <div class="chart-foot"><div class="cap" id="dist2Cap"></div></div>
+        </div>
+      </article>
+      <article class="way rv d1">
+        <div>
+          <span class="num">02</span><span class="tag">New-generation SCMs</span>
+          <h3>Screen new materials on their chemistry</h3>
+          <p>As slag and fly ash become scarce, our tool assesses candidate substitutes on their composition and predicts how they behave in your blend, before the lab work begins.</p>
+        </div>
+        <div class="screen-card">
+          <div class="chart-head"><span class="t">Recipe with a new material · predicted performance</span></div>
+          <div class="mixwidget" data-mode="solution"></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="vidwrap rv">
+      <div class="vidcap" style="margin:0 0 18px"><span class="mono">PRODUCT DEMO</span><a href="https://cemova.eu/Cemova-Product.mp4" target="_blank" rel="noopener" style="border-bottom:1px solid var(--copper)">Open the video in a new tab ↗</a></div>
+      <div class="vidframe">
+        <div class="bar"><i></i><i></i><i></i><span>app.cemova.eu</span></div>
+        <video id="demo" muted loop playsinline preload="metadata" controls poster="{{POSTER}}">
+          <source src="https://cemova.eu/Cemova-Product.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="dark how" id="how">
+  <div class="wrap">
+    <div class="intro">
+      <div>
+        <span class="eyebrow rv">How it works</span>
+        <h2 class="rv d1">From raw material data to a prediction you can act on.</h2>
+      </div>
+      <p class="lead rv d2">Each step is based on the physics of how cement and SCMs react, and refined with machine learning trained on experimental and peer-reviewed data. Physical constraints keep the model honest where data is thin.</p>
+    </div>
+
+    <div class="engine rv">
+      <svg id="engine" viewBox="0 0 1200 540" aria-label="How Cemova works: material inputs feed a physics-informed model that predicts strength development with a confidence band">
+        <defs>
+          <linearGradient id="bandg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#C97B4A" stop-opacity=".30"/><stop offset="1" stop-color="#C97B4A" stop-opacity=".05"/></linearGradient>
+          <radialGradient id="core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4A7DA8" stop-opacity=".55"/><stop offset=".7" stop-color="#4A7DA8" stop-opacity=".08"/><stop offset="1" stop-color="#4A7DA8" stop-opacity="0"/></radialGradient>
+          <clipPath id="chartclip"><rect x="900" y="80" width="280" height="220"/></clipPath>
+        </defs>
+
+        <!-- column labels -->
+        <g font-family="IBM Plex Mono, monospace" font-size="11.5" letter-spacing="2" fill="#C97B4A">
+          <text x="0" y="42">01 · INPUTS</text>
+          <text x="420" y="42">02 · PHYSICS-INFORMED MODEL</text>
+          <text x="900" y="42">03 · PREDICTION</text>
+        </g>
+
+        <!-- inputs: three buckets -->
+        <g id="inputs" font-family="Inter, sans-serif" font-size="13" fill="#F4F2ED">
+          <!-- requirements -->
+          <g transform="translate(0,62)">
+            <rect width="340" height="96" rx="4" fill="#16273A" stroke="#2E4A66"/>
+            <text x="14" y="20" font-family="IBM Plex Mono" font-size="10.5" letter-spacing="1.5" fill="#8FA6BC">YOUR REQUIREMENTS</text>
+            <g font-size="12.5">
+              <rect x="14" y="32" width="152" height="24" rx="3" fill="#0F1F30" stroke="#2E4A66"/><text x="22" y="48">Strength</text>
+              <rect x="174" y="32" width="152" height="24" rx="3" fill="#0F1F30" stroke="#2E4A66"/><text x="182" y="48">Setting time</text>
+              <rect x="14" y="62" width="152" height="24" rx="3" fill="#0F1F30" stroke="#2E4A66"/><text x="22" y="78">Slump class</text>
+              <rect x="174" y="62" width="152" height="24" rx="3" fill="#0F1F30" stroke="#2E4A66"/><text x="182" y="78">CO₂ max</text>
+            </g>
+          </g>
+          <!-- available materials: data per category (values blurred) -->
+          <g transform="translate(0,172)">
+            <rect width="340" height="220" rx="4" fill="#16273A" stroke="#2E4A66"/>
+            <text x="14" y="20" font-family="IBM Plex Mono" font-size="10.5" letter-spacing="1.5" fill="#8FA6BC">CHEMICAL COMPOSITION OF THE</text>
+            <text x="14" y="34" font-family="IBM Plex Mono" font-size="10.5" letter-spacing="1.5" fill="#8FA6BC">MATERIALS AT YOUR SITE</text>
+            <g font-family="Inter, sans-serif" font-size="11.5" fill="#B9C4CE" text-anchor="end" transform="translate(0,14)">
+              <text x="138" y="46">Oxides</text><text x="200" y="46">Amorph.</text><text x="245" y="46">d50</text><text x="286" y="46">€/t</text><text x="330" y="46">CO₂/t</text>
+            </g>
+            <line x1="14" y1="66" x2="326" y2="66" stroke="#2E4A66"/>
+            <g font-size="12.5" transform="translate(0,14)">
+              <text x="14" y="76">Cement</text><g class="num" font-family="IBM Plex Mono" font-size="11.5" fill="#8FA6BC" text-anchor="end"><text x="138" y="76">63</text><text x="200" y="76">5</text><text x="245" y="76">12</text><text x="286" y="76">150</text><text x="330" y="76">840</text></g>
+              <text x="14" y="105">Slag</text><g class="num" font-family="IBM Plex Mono" font-size="11.5" fill="#8FA6BC" text-anchor="end"><text x="138" y="105">40</text><text x="200" y="105">95</text><text x="245" y="105">11</text><text x="286" y="105">90</text><text x="330" y="105">90</text></g>
+              <text x="14" y="134">New SCM</text><g class="num" font-family="IBM Plex Mono" font-size="11.5" fill="#8FA6BC" text-anchor="end"><text x="138" y="134">2</text><text x="200" y="134">70</text><text x="245" y="134">8</text><text x="286" y="134">80</text><text x="330" y="134">250</text></g>
+              <text x="14" y="163">Aggregates</text><g class="num" font-family="IBM Plex Mono" font-size="11.5" fill="#8FA6BC" text-anchor="end"><text x="138" y="163">–</text><text x="200" y="163">–</text><text x="245" y="163">4000</text><text x="286" y="163">15</text><text x="330" y="163">5</text></g>
+              <text x="14" y="192">Admixtures</text><g class="num" font-family="IBM Plex Mono" font-size="11.5" fill="#8FA6BC" text-anchor="end"><text x="138" y="192">–</text><text x="200" y="192">–</text><text x="245" y="192">–</text><text x="286" y="192">1800</text><text x="330" y="192">1900</text></g>
+            </g>
+          </g>
+          <!-- process parameters -->
+          <g transform="translate(0,406)">
+            <rect width="340" height="66" rx="4" fill="#16273A" stroke="#2E4A66"/>
+            <text x="14" y="20" font-family="IBM Plex Mono" font-size="10.5" letter-spacing="1.5" fill="#8FA6BC">PROCESS PARAMETERS</text>
+            <g font-size="12.5">
+              <rect x="14" y="32" width="152" height="24" rx="3" fill="#0F1F30" stroke="#2E4A66"/><text x="22" y="48">Curing temperature</text>
+              <rect x="174" y="32" width="152" height="24" rx="3" fill="#0F1F30" stroke="#2E4A66"/><text x="182" y="48">Humidity</text>
+            </g>
+          </g>
+        </g>
+
+        <!-- flow lines inputs -> model -->
+        <g fill="none" stroke="#4A7DA8" stroke-width="1.4" opacity=".9">
+          <path class="flow" d="M340 110 C410 110 420 265 480 265"/>
+          <path class="flow" d="M340 282 C410 282 420 265 480 265"/>
+          <path class="flow" d="M340 439 C410 439 420 265 480 265"/>
+        </g>
+
+        <!-- model core -->
+        <g id="model">
+          <circle cx="600" cy="265" r="150" fill="url(#core)"/>
+          <circle class="spin" cx="600" cy="265" r="128" fill="none" stroke="#2E4A66" stroke-dasharray="2 10"/>
+          <circle class="spin2" cx="600" cy="265" r="96" fill="none" stroke="#4A7DA8" stroke-dasharray="40 18" opacity=".7"/>
+          <circle cx="600" cy="265" r="66" fill="#16273A" stroke="#C97B4A" stroke-width="1.5"/>
+          <text x="600" y="258" text-anchor="middle" font-family="Source Serif 4, serif" font-size="17" fill="#F4F2ED">Physics-</text>
+          <text x="600" y="280" text-anchor="middle" font-family="Source Serif 4, serif" font-size="17" fill="#F4F2ED">informed ML</text>
+          <g font-family="Inter, sans-serif" font-size="12.5" fill="#F4F2ED" text-anchor="middle">
+            <g class="pulse"><circle cx="690.5" cy="174.5" r="5" fill="#C97B4A"/><text x="690.5" y="158">Reaction kinetics</text></g>
+            <g class="pulse" style="animation-delay:.6s"><circle cx="690.5" cy="355.5" r="5" fill="#C97B4A"/><text x="690.5" y="380">Hydrate volumes</text></g>
+            <g class="pulse" style="animation-delay:1.2s"><circle cx="509.5" cy="355.5" r="5" fill="#C97B4A"/><text x="509.5" y="380">Mass balance</text></g>
+            <g class="pulse" style="animation-delay:1.8s"><circle cx="509.5" cy="174.5" r="5" fill="#C97B4A"/><text x="509.5" y="158">Particle packing</text></g>
+          </g>
+        </g>
+
+        <!-- flow model -> prediction -->
+        <g fill="none" stroke="#C97B4A" stroke-width="1.6">
+          <path class="flow" d="M735 265 C800 265 820 180 895 180"/>
+          <path class="flow" d="M735 265 C800 265 820 400 895 400" opacity=".5"/>
+        </g>
+
+        <!-- prediction chart -->
+        <g id="chart">
+          <rect x="900" y="80" width="280" height="220" fill="#16273A" stroke="#2E4A66" rx="4"/>
+          <g stroke="#2E4A66" stroke-dasharray="2 4">
+            <line x1="900" y1="135" x2="1180" y2="135"/><line x1="900" y1="190" x2="1180" y2="190"/><line x1="900" y1="245" x2="1180" y2="245"/>
+          </g>
+          <g clip-path="url(#chartclip)">
+            <path id="band" fill="url(#bandg)"/>
+            <path id="curve" fill="none" stroke="#C97B4A" stroke-width="2.2"/>
+            <line id="marker" y1="80" y2="300" stroke="#F4F2ED" stroke-dasharray="3 4" opacity=".6"/>
+            <circle id="dot" r="6" fill="#C97B4A" stroke="#16273A" stroke-width="2"/>
+          </g>
+          <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#7F97AB">
+            <text id="t0" y="318" text-anchor="middle">12 h</text>
+            <text id="t7d" y="318" text-anchor="middle">7 d</text>
+            <text id="t14d" y="318" text-anchor="middle">14 d</text>
+            <text id="t28d" y="318" text-anchor="middle">28 d</text>
+            <text x="906" y="98">MPa</text>
+          </g>
+          <g id="outs" font-family="Inter, sans-serif" font-size="12.5">
+            <rect x="900" y="338" width="280" height="34" rx="3" fill="#16273A" stroke="#C97B4A"/><text x="912" y="359" fill="#F4F2ED">Strength · 28 d</text><text x="1168" y="359" text-anchor="end" font-family="IBM Plex Mono" fill="#C97B4A">41.6 ± 3.1 MPa</text>
+            <rect x="900" y="380" width="280" height="34" rx="3" fill="#16273A" stroke="#2E4A66"/><text x="912" y="401" fill="#F4F2ED">Final setting time</text><text x="1168" y="401" text-anchor="end" font-family="IBM Plex Mono" fill="#8FA6BC">13.0 ± 1.5 h</text>
+            <rect x="900" y="422" width="280" height="34" rx="3" fill="#16273A" stroke="#2E4A66"/><text x="912" y="443" fill="#F4F2ED">Slump</text><text x="1168" y="443" text-anchor="end" font-family="IBM Plex Mono" fill="#8FA6BC">220 ± 20 mm · S5</text>
+            <rect x="900" y="464" width="280" height="34" rx="3" fill="#16273A" stroke="#2E4A66"/><text x="912" y="485" fill="#F4F2ED">CO₂ footprint</text><text x="1168" y="485" text-anchor="end" font-family="IBM Plex Mono" fill="#8FA6BC">196 ± 8 kg/m³</text>
+          </g>
+          <text x="900" y="520" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#7F97AB">every output with a confidence range</text>
+        </g>
+      </svg>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ CUSTOMERS ============ -->
+<section id="customers">
+  <div class="wrap">
+    <span class="eyebrow rv">Customers</span>
+    <h2 class="rv d1 wide">Built for companies that make, supply, and build with concrete.</h2>
+
+    <div class="ctabs rv" role="tablist">
+      <button class="ctab on" role="tab" data-i="0"><span class="n">01</span><h3>Concrete producers</h3><small>Ready-mix and precast</small></button>
+      <button class="ctab" role="tab" data-i="1"><span class="n">02</span><h3>Cement groups</h3><small>Cement and blended binders</small></button>
+      <button class="ctab" role="tab" data-i="2"><span class="n">03</span><h3>Construction companies</h3><small>Contractors and engineering</small></button>
+    </div>
+    <div class="cpanel rv" id="cpanel">
+      <div class="wm" id="cwm">01</div>
+      <div id="cbody"></div>
+      <div class="cprog" id="cprog"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VALUE ============ -->
+<section class="dark" id="value">
+  <div class="wrap">
+    <span class="eyebrow rv">The value</span>
+    <h2 class="rv d1 wide">What a leaner recipe is worth.</h2>
+    <p class="lead rv d2 wide">Cemova helps you reduce overdesign by finding the optimal mix for your specifications, given the materials you already have.</p>
+    <div class="valgrid">
+      <div class="rv">
+        <div class="bignum">EUR 3–5<small>per m³ of concrete</small></div>
+                <div class="calc">
+          <label for="vol">Your volume</label>
+          <div style="display:flex;align-items:center;gap:14px"><input type="range" id="vol" min="5" max="200" value="25" step="5" aria-label="Annual concrete volume in thousand cubic metres"><output id="volout" class="mono" style="font-size:13px;color:var(--off);min-width:12ch">25,000 m³/yr</output></div>
+          <label>Saving</label>
+          <div class="res" id="volres">EUR 75k–125k<small>A YEAR</small></div>
+        </div>
+      </div>
+      <div class="rv d1">
+        <svg id="cube" viewBox="0 0 660 430" aria-label="One cubic metre of concrete: aggregates, water, binder, and the overdesign that Cemova removes">
+          <text x="60" y="30" font-family="IBM Plex Mono, monospace" font-size="11.5" letter-spacing="2" fill="#C97B4A">ONE CUBIC METRE OF CONCRETE</text>
+          <!-- top (margin) -->
+          <polygon points="240,60 420,150 240,240 60,150" fill="#C97B4A" fill-opacity=".18" stroke="#C97B4A" stroke-dasharray="4 4"/>
+          <text x="240" y="156" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#C97B4A">overdesign</text>
+          <!-- left face: margin, binder, water, aggregates -->
+          <polygon points="60,150 240,240 240,260 60,170" fill="#a85d2e" stroke="#C97B4A"/>
+          <polygon points="60,170 240,260 240,302 60,212" fill="#4A7DA8" stroke="#4A7DA8"/>
+          <polygon points="60,212 240,302 240,330 60,240" fill="#1f3650" stroke="#4A7DA8"/>
+          <polygon points="60,240 240,330 240,410 60,320" fill="#243d58" stroke="#4A7DA8"/>
+          <!-- right face -->
+          <polygon points="240,240 420,150 420,170 240,260" fill="#8f4f27" stroke="#C97B4A"/>
+          <polygon points="240,260 420,170 420,212 240,302" fill="#3a6a94" stroke="#4A7DA8"/>
+          <polygon points="240,302 420,212 420,240 240,330" fill="#172b42" stroke="#4A7DA8"/>
+          <polygon points="240,330 420,240 420,320 240,410" fill="#1a2f47" stroke="#4A7DA8"/>
+          <!-- labels, read from the base up -->
+          <g font-family="IBM Plex Mono, monospace" font-size="12" fill="#8FA6BC">
+            <line x1="430" y1="280" x2="470" y2="280" stroke="#2E4A66"/><text x="478" y="284">aggregates</text>
+            <line x1="430" y1="226" x2="470" y2="226" stroke="#2E4A66"/><text x="478" y="230">water · air</text>
+            <line x1="430" y1="191" x2="470" y2="191" stroke="#4A7DA8"/><text x="478" y="195" fill="#F4F2ED">binder</text>
+            <line x1="430" y1="160" x2="470" y2="160" stroke="#C97B4A"/><text x="478" y="164" fill="#C97B4A">overdesign</text>
+            <text x="478" y="142" fill="#C97B4A">EUR 3–5 / m³</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+{{PILOT}}
+
+<!-- ============ COMPANY ============ -->
+<section id="company" style="background:#fff;border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="intro">
+      <div>
+        <span class="eyebrow rv">Company</span>
+        <h2 class="rv d1">We make low-carbon concrete predictable.</h2>
+      </div>
+      <p class="lead rv d2 wide">A team that combines chemical engineering, machine learning and industry experience in construction and chemistry.</p>
+    </div>
+
+    <div class="team">
+      <div class="person rv"><a class="ph" href="https://www.linkedin.com/in/willem-simons-347285121/" target="_blank" rel="noopener" aria-label="Willem Simons on LinkedIn"><img src="{{WILLEM}}" alt="Willem Simons"></a><h3>Willem Simons</h3><div class="role">Co-founder · CEO</div><p>Half a decade at McKinsey focused on construction and decarbonisation; scaled several innovative start-ups.</p></div>
+      <div class="person rv d1"><a class="ph" href="https://www.linkedin.com/in/lukasweimann/" target="_blank" rel="noopener" aria-label="Dr. Lukas Weimann on LinkedIn"><img src="{{LUKAS}}" alt="Dr. Lukas Weimann"></a><h3>Dr. Lukas Weimann</h3><div class="role">Co-founder · CPO</div><p>Chemical engineer with deep knowledge of chemical reactive systems and expertise in modelling and optimisation. Three years at McKinsey in climate technology, focused on chemistry.</p></div>
+      <div class="person rv d2"><a class="ph" href="https://www.linkedin.com/in/david-zomerdijk/" target="_blank" rel="noopener" aria-label="David Zomerdijk on LinkedIn"><img src="{{DAVID}}" alt="David Zomerdijk"></a><h3>David Zomerdijk</h3><div class="role">Co-founder · CTO</div><p>Builds machine-learning models and gets them running in industrial plants: lead data scientist at McKinsey, machine-learning lead at Rabobank.</p></div>
+    </div>
+
+    <div class="advisors rv">
+      <div class="t">Advisors</div>
+      <div><b>Dr. Gunter Festel</b><span>Founder of FESTEL CAPITAL; professor at TU Berlin</span></div>
+      <div><b>Dr. Matteo Gazzani</b><span>Associate professor, Utrecht University; process design and optimisation</span></div>
+      <div><b>Theo-Jan Simons</b><span>Former McKinsey partner; 20+ years in chemicals and materials</span></div>
+    </div>
+  </div>
+</section>
+
+{{FAQ}}
+
+
+<!-- ============ DEMO MODAL ============ -->
+<div class="modal" id="demoModal" hidden>
+  <div class="modal-bg" data-close></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="modal-x" data-close aria-label="Close">×</button>
+    <span class="eyebrow">Book a demo</span>
+    <h3 id="mTitle">See Cemova on your own materials.</h3>
+    <p>A 30-minute call with one of the founders. We would love to show you what we are building.</p>
+    <form id="demoForm" method="post" action="contact.php" novalidate>
+      <div class="f2">
+        <label>Name<input name="name" required autocomplete="name"></label>
+        <label>Company<input name="company" required autocomplete="organization"></label>
+      </div>
+      <label>Work email<input name="email" type="email" required autocomplete="email"></label>
+      <label>What would you like to see? <span>(optional)</span><textarea name="message" rows="3"></textarea></label>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <button class="btn btn-copper" type="submit">Request a demo <span class="arr">→</span></button>
+      <p class="fnote">We reply within one working day. No newsletter, no sharing of your details.</p>
+      <p class="fmsg" id="fmsg" hidden></p>
+    </form>
+  </div>
+</div>
+
+<script>
+// nav state
+const nav=document.getElementById('nav');
+const onScroll=()=>nav.classList.toggle('scrolled',scrollY>30);
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+nav.querySelectorAll('ul a,.right a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+
+// ---------- demo modal ----------
+(function(){
+  const m=document.getElementById('demoModal'),f=document.getElementById('demoForm'),msg=document.getElementById('fmsg');
+  document.querySelectorAll('a[href^="mailto:info@cemova.eu?subject=Cemova%20demo"]').forEach(a=>{a.setAttribute('href','#demo');a.addEventListener('click',e=>{e.preventDefault();open()})});
+  document.addEventListener('click',e=>{const a=e.target.closest('a[href="#demo"]');if(a){e.preventDefault();open()}});
+  function open(){m.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>f.querySelector('input').focus(),50)}
+  function close(){m.hidden=true;document.body.style.overflow=''}
+  m.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',close));
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)close()});
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(!f.checkValidity()){f.reportValidity();return}
+    const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
+    try{
+      const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}});
+      if(!r.ok)throw 0;
+      f.querySelectorAll('.f2,label,.btn,.fnote').forEach(x=>x.style.display='none');
+      msg.hidden=false;msg.textContent='Thank you. We will be in touch within one working day to set a time.';
+    }catch(err){
+      btn.disabled=false;btn.innerHTML='Request a demo <span class="arr">→</span>';
+      msg.hidden=false;msg.innerHTML='Something went wrong sending the form. Please email us directly at <a href="mailto:info@cemova.eu" style="border-bottom:1px solid var(--copper)">info@cemova.eu</a>.';
+    }
+  });
+})();
+
+// ---------- plain mailto links: copy address as fallback ----------
+document.querySelectorAll('a[href="mailto:info@cemova.eu"]').forEach(a=>a.addEventListener('click',()=>{
+  if(navigator.clipboard){navigator.clipboard.writeText('info@cemova.eu').then(()=>{const t=a.textContent;a.textContent='info@cemova.eu · copied';setTimeout(()=>a.textContent=t,1800)}).catch(()=>{})}
+}));
+
+// ---------- hero: mix network ----------
+(function(){
+  const c=document.getElementById('mixnet'); if(!c) return;
+  const ctx=c.getContext('2d'); let W,H,pts=[],mouse={x:-1e4,y:-1e4};
+  function size(){const r=c.getBoundingClientRect();W=c.width=r.width*devicePixelRatio;H=c.height=r.height*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=r.width;H=r.height}
+  size(); addEventListener('resize',size);
+  const N=Math.min(90,Math.round(W*H/5200));
+  for(let i=0;i<N;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()<.14?3.2:1.6+Math.random()*1.4,c:Math.random()<.14?'#C97B4A':'#4A7DA8'});
+  c.parentElement.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
+  c.parentElement.addEventListener('mouseleave',()=>{mouse.x=-1e4;mouse.y=-1e4});
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    for(const p of pts){
+      const dx=mouse.x-p.x,dy=mouse.y-p.y,d=Math.hypot(dx,dy);
+      if(d<160){p.vx+=dx/d*.012;p.vy+=dy/d*.012}
+      p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+    }
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+      const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<110){ctx.strokeStyle=(a.c==='#C97B4A'||b.c==='#C97B4A')?`rgba(201,123,74,${(1-d/110)*.5})`:`rgba(74,125,168,${(1-d/110)*.35})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+    }
+    for(const p of pts){ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
+    if(!reduced)requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// ---------- strength spread charts ----------
+function spreadChart(svgId,opts){
+  const svg=document.getElementById(svgId); if(!svg) return null; const NS='http://www.w3.org/2000/svg';
+  const L=24,R=616,B=262,T=26, x0=20,x1=72, req=35;
+  const sx=v=>L+(v-x0)/(x1-x0)*(R-L);
+  const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
+  el('line',{x1:L,y1:B,x2:R,y2:B,stroke:'#DDD8CC'});
+  const fill=el('path',{fill:'rgba(74,125,168,.12)'});
+  const curve=el('path',{fill:'none',stroke:'#4A7DA8','stroke-width':2.2});
+  el('line',{x1:sx(req),y1:T+8,x2:sx(req),y2:B,stroke:'#16273A','stroke-dasharray':'4 5','stroke-width':1.2});
+  // legend
+  const lg=[['Required','#16273A','4 5'],['Target (required + 1.45 σ)','#C97B4A',''],['Produced','#16273A','']];
+  const legend=[];
+  lg.forEach((l,i)=>{const x=L+[0,120,350][i];const ln=el('line',{x1:x,y1:T-10,x2:x+22,y2:T-10,stroke:l[1],'stroke-width':i?1.5:1.2});if(l[2])ln.setAttribute('stroke-dasharray',l[2]);const t=el('text',{x:x+28,y:T-6,'font-family':'IBM Plex Mono, monospace','font-size':11.5,fill:l[1]});t.textContent=l[0];legend.push([ln,t])});
+  const tline=el('line',{y1:T+8,y2:B,stroke:'#C97B4A','stroke-width':1.5});
+  const pline=el('line',{y1:T+8,y2:B,stroke:'#16273A','stroke-width':1.5});
+  const arr=el('line',{y1:T+30,y2:T+30,stroke:'#C97B4A','stroke-width':1.2,'marker-end':'url(#arrR)','marker-start':'url(#arrL)'});
+  const at=el('text',{y:T+22,'text-anchor':'middle','font-family':'IBM Plex Mono, monospace','font-size':11,fill:'#C97B4A'});at.textContent='1.45 σ';
+  svg.insertAdjacentHTML('afterbegin','<defs><marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C97B4A"/></marker><marker id="arrL" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M10 0L0 5L10 10z" fill="#C97B4A"/></marker></defs>');
+  const ex=el('text',{y:B-12,'text-anchor':'middle','font-family':'Inter, sans-serif','font-size':12.5,'font-weight':500,fill:'#C97B4A'});
+  const ax=el('text',{x:R,y:B+24,'text-anchor':'end','font-family':'IBM Plex Mono, monospace','font-size':11.5,fill:'#7F97AB'});ax.textContent='Compressive strength →';
+  const modes={today:{s:5.5,g:4.5},now:{s:5.5,g:0},long:{s:2.2,g:0}};
+  let cur={...modes[opts.start]}, tgt={...modes[opts.start]}, raf;
+  function draw(s,g){
+    const target=req+1.45*s, mu=target+g, A=1/(s*Math.sqrt(2*Math.PI)), peak=(B-T-24)/(1/(2.2*Math.sqrt(2*Math.PI)));
+    let d='';for(let v=x0;v<=x1;v+=.25){const y=B-peak*A*Math.exp(-((v-mu)**2)/(2*s*s));d+=(d?'L':'M')+sx(v).toFixed(1)+' '+y.toFixed(1)}
+    curve.setAttribute('d',d);fill.setAttribute('d',d+`L${sx(x1)} ${B}L${sx(x0)} ${B}Z`);
+    arr.setAttribute('x1',sx(req)+3);arr.setAttribute('x2',sx(target)-3);const gap=sx(target)-sx(req);if(gap<64){at.setAttribute('x',sx(req)-7);at.setAttribute('y',T+34);at.setAttribute('text-anchor','end')}else{at.setAttribute('x',(sx(req)+sx(target))/2);at.setAttribute('y',T+22);at.setAttribute('text-anchor','middle')}
+    tline.setAttribute('x1',sx(target));tline.setAttribute('x2',sx(target));
+    pline.setAttribute('x1',sx(mu));pline.setAttribute('x2',sx(mu));
+    const same=g<0.6; pline.style.opacity=same?0:1; legend[2].forEach(e=>e.style.opacity=same?0:1); legend[1][1].textContent=same?'Target = Produced':'Target (required + 1.45 σ)';
+    ex.setAttribute('x',(sx(req)+sx(mu))/2);ex.textContent='';
+  }
+  function anim(){cur.s+=(tgt.s-cur.s)*.08;cur.g+=(tgt.g-cur.g)*.08;draw(cur.s,cur.g);if(Math.abs(tgt.s-cur.s)>.01||Math.abs(tgt.g-cur.g)>.02)raf=requestAnimationFrame(anim);else{cur={...tgt};draw(cur.s,cur.g)}}
+  draw(cur.s,cur.g);
+  return {go(m){tgt={...modes[m]};cancelAnimationFrame(raf);anim()}};
+}
+spreadChart('dist',{start:'today'});
+(function(){
+  const c=spreadChart('dist2',{start:'today'}); if(!c) return;
+  const caps={today:'Today: production regularly overshoots the regulatory target strength.',now:'Cemova’s precision mix design allows to reduce strength overshoot and produce at the intended target.',
+              long:'A broad range of variables usually driving production spread are included in Cemova’s strength prediction, thus reducing the standard deviation and consequentially the target strength over time.'};
+  const cap=document.getElementById('dist2Cap'), btns=[...document.querySelectorAll('#product .toggle button')];
+  function go(m){btns.forEach(x=>x.classList.toggle('on',x.dataset.mode===m));c.go(m);cap.textContent=caps[m]}
+  cap.textContent=caps.today;
+  let auto; btns.forEach(b=>b.addEventListener('click',()=>{clearTimeout(auto);go(b.dataset.mode)}));
+  const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){o.disconnect();auto=setTimeout(()=>{go('now');auto=setTimeout(()=>go('long'),3000)},1200)}},{threshold:.5});
+  o.observe(document.getElementById('dist2'));
+})();
+
+// ---------- mix widget (recipe table + predicted performance) ----------
+function mixWidget(host,mode){
+  const alts=[
+    {n:'Alternative SCM 1',kg:'220.0',v:[.80,.66,.72,.64,.82],verdict:'High potential',sub:'Meets the spec at this dosage. Worth a lab trial.'},
+    {n:'Alternative SCM 2',kg:'180.0',v:[.58,.70,.50,.78,.72],verdict:'Medium potential',sub:'Strength and setting fall short at this dosage; works at a lower replacement rate.'},
+    {n:'Alternative SCM 3',kg:'150.0',v:[.32,.74,.42,.88,.68],verdict:'Low potential',sub:'Too little reactivity in this blend. Not worth a trial.'}];
+  const base=[.76,.70,.74,.50,.45]; const axes=['Strength 28 d','Workability','Setting time','Cost','CO₂'];
+  const rows=`<div class="mw-table">
+    <div class="mw-row head"><span>Section</span><span>Material</span><span style="text-align:right">kg/m³</span></div>
+    <div class="mw-row fade"><span class="sec">SCM</span><span class="mat">Ground slag</span><span class="kg">120.0</span></div>
+    <div class="mw-row fade"><span class="sec"></span><span class="mat">Fly ash</span><span class="kg">0.0</span></div>
+    ${alts.map((a,i)=>`<div class="mw-row alt${i==0?' on':''}" data-i="${i}"><span class="sec">${i==0?'new SCM':''}</span><span class="mat">${a.n}</span><span class="kg">120.0</span></div>`).join('')}
+    <div class="mw-row"><span class="sec">Cement</span><span class="mat">CEM I 52.5 R</span><span class="kg">230.0</span></div>
+    <div class="mw-row"><span class="sec">Aggregates</span><span class="mat">Sand 0–4 mm</span><span class="kg">760.0</span></div>
+    <div class="mw-row"><span class="sec"></span><span class="mat">Gravel 4–16 mm</span><span class="kg">1050.0</span></div>
+    <div class="mw-row"><span class="sec">Water</span><span class="mat">Water</span><span class="kg">165.0</span></div>
+    <div class="mw-row"><span class="sec">Admixture</span><span class="mat">Superplasticiser</span><span class="kg">2.1</span></div>
+    <div class="mw-note">${mode==='problem'?'C30/37 · S3 · w/b 0.47 · select a material to replace slag':'C30/37 · S3 · w/b 0.47 · select a material to see its predicted effect'}</div>
+  </div>`;
+  let rhs;
+  if(mode==='problem'){
+    rhs=`<div class="mw-rhs"><div class="t"><span class="mw-sel">Alternative SCM 1</span> in this blend</div><div class="mw-q">${axes.map(a=>`<div><span>${a}</span><b>?</b></div>`).join('')}</div><div class="mw-nodata">No data yet for this material</div></div>`;
+  } else {
+    rhs=`<div class="mw-rhs"><svg viewBox="0 0 360 268" class="radar"></svg><div class="mw-verdict"><b></b><small></small></div></div>`;
+  }
+  host.classList.add(mode); host.innerHTML=rows+rhs;
+  let radar=null, poly=null, cur=[...base];
+  if(mode!=='problem'){
+    radar=host.querySelector('.radar'); const NS='http://www.w3.org/2000/svg', cx=180,cy=132,r=88;
+    const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [cx+Math.cos(a)*r*v,cy+Math.sin(a)*r*v]};
+    const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);radar.appendChild(e);return e};
+    [.33,.66,1].forEach(s=>el('polygon',{points:[0,1,2,3,4].map(i=>pt(i,s).join(',')).join(' '),fill:'none',stroke:'#DDD8CC'}));
+    [0,1,2,3,4].forEach(i=>{const [x,y]=pt(i,1);el('line',{x1:cx,y1:cy,x2:x,y2:y,stroke:'#DDD8CC'})});
+    el('polygon',{points:[0,1,2,3,4].map(i=>pt(i,base[i]).join(',')).join(' '),fill:'none',stroke:'#7F97AB','stroke-dasharray':'4 4','stroke-width':1.2});
+    poly=el('polygon',{fill:'rgba(201,123,74,.22)',stroke:'#C97B4A','stroke-width':2});
+    el('line',{x1:cx-70,y1:258,x2:cx-48,y2:258,stroke:'#7F97AB','stroke-dasharray':'4 4','stroke-width':1.2});const l1=el('text',{x:cx-42,y:262,'font-family':'IBM Plex Mono, monospace','font-size':10.5,fill:'#7F97AB'});l1.textContent='slag-based mix';
+    el('line',{x1:cx+58,y1:258,x2:cx+80,y2:258,stroke:'#C97B4A','stroke-width':2});const l2=el('text',{x:cx+86,y:262,'font-family':'IBM Plex Mono, monospace','font-size':10.5,fill:'#C97B4A'});l2.textContent='new SCM';
+    [0,1,2,3,4].forEach(i=>{const [x,y]=pt(i,1.18);const anc=i==0?'middle':(i<3?'start':'end');const t=el('text',{x:x+(anc==='start'?6:anc==='end'?-6:0),y:y+4,'text-anchor':anc,'font-family':'Inter, sans-serif','font-size':11.5,fill:'#5C7285'});t.textContent=axes[i]});
+    let raf;
+    host._set=v=>{cancelAnimationFrame(raf);const step=()=>{let done=true;cur=cur.map((c,i)=>{const d=v[i]-c;if(Math.abs(d)>.004)done=false;return c+d*.12});poly.setAttribute('points',[0,1,2,3,4].map(i=>pt(i,cur[i]).join(',')).join(' '));if(!done)raf=requestAnimationFrame(step)};step()};
+  }
+  function select(i){
+    host.querySelectorAll('.mw-row.alt').forEach(r=>r.classList.toggle('on',+r.dataset.i===i));
+    if(host._set){host._set(alts[i].v);host.querySelector('.mw-verdict b').textContent=alts[i].verdict;host.querySelector('.mw-verdict small').textContent=alts[i].sub}
+    else{const sel=host.querySelector('.mw-sel');if(sel){sel.textContent=alts[i].n;const q=host.querySelector('.mw-q');q.classList.remove('flash');void q.offsetWidth;q.classList.add('flash')}}
+  }
+  host.querySelectorAll('.mw-row.alt').forEach(r=>r.addEventListener('click',()=>{clearInterval(host._auto);select(+r.dataset.i)}));
+  select(0);
+  if(mode!=='problem'&&!reduced){const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){o.disconnect();let k=0;host._auto=setInterval(()=>{k=(k+1)%3;select(k)},3200)}},{threshold:.5});o.observe(host)}
+  return {select};
+}
+document.querySelectorAll('.mixwidget').forEach(w=>mixWidget(w,w.dataset.mode));
+
+// ---------- engine: strength prediction ----------
+(function(){
+  const S28=41.6, X0=900, X1=1180, Y0=300, Y1=80, tmin=.5, tmax=28;
+  const lx=t=>X0+(t-0)/(tmax-0)*(X1-X0);
+  const ly=s=>Y0-(s/50)*(Y0-Y1);
+  const s=t=>S28*Math.exp(.15*(1-Math.sqrt(28/t)));
+  const h=t=>1.6+1.5*Math.pow(28/t,.25);
+  const $=id=>document.getElementById(id);
+  let up='',lo='',cv='';
+  for(let i=0;i<=140;i++){const t=tmin+(tmax-tmin)*i/140;const x=lx(t).toFixed(1);
+    cv+=(i?'L':'M')+x+' '+ly(s(t)).toFixed(1);
+    up+=(i?'L':'M')+x+' '+ly(s(t)+h(t)).toFixed(1);
+    lo=('L'+x+' '+ly(Math.max(0,s(t)-h(t))).toFixed(1))+lo;}
+  $('band').setAttribute('d',up+lo+'Z');
+  $('curve').setAttribute('d',cv);
+  [['t0',.5],['t7d',7],['t14d',14],['t28d',28]].forEach(([id,t])=>$(id).setAttribute('x',lx(t)));
+  const t=28,x=lx(t),y=ly(s(t));
+  $('marker').setAttribute('x1',x);$('marker').setAttribute('x2',x);
+  $('dot').setAttribute('cx',x);$('dot').setAttribute('cy',y);
+})();
+
+// ---------- value calculator ----------
+(function(){
+  const v=document.getElementById('vol'),o=document.getElementById('volout'),r=document.getElementById('volres'); if(!v) return;
+  const fmt=n=>n>=1000?(n/1000).toFixed(n%1000?1:0)+'m':Math.round(n)+'k';
+  function set(){const k=+v.value;o.textContent=(k*1000).toLocaleString('en')+' m³/yr';r.innerHTML='EUR '+fmt(k*3)+'–'+fmt(k*5)+'<small>A YEAR</small>'}
+  v.addEventListener('input',set);set();
+})();
+
+// ---------- customers tabs ----------
+(function(){
+  const data=[
+    {q:'A lot of the value is in avoiding over-design. This model could really be a breakthrough for us.',by:'Concrete producer',h:'Take the overdesign out of your low-carbon mixes, plant by plant.',p:'Your technologists set the specification. Our tool predicts the strength of the mix before it is batched and proposes the recipe that meets it at the lowest cost. You verify in your own lab, then run it.',
+     li:['Strength predicted before the batch, with a confidence band','Less binder, same strength class, lower cost per m³','Fewer trial mixes'],
+     svg:`<svg viewBox="0 0 420 180" fill="none"><line x1="20" y1="150" x2="400" y2="150" stroke="#2E4A66"/><line x1="20" y1="90" x2="400" y2="90" stroke="#C97B4A" stroke-dasharray="4 5"/><text x="24" y="84" font-family="IBM Plex Mono" font-size="10" fill="#C97B4A">required strength</text>${[50,58,44,56,40,52,60].map((t,i)=>`<rect x="${40+i*24}" y="${t}" width="14" height="${150-t}" rx="2" fill="#4A7DA8" opacity=".55"/>`).join('')}${[70,73,68,72,69].map((t,i)=>`<rect x="${248+i*24}" y="${t}" width="14" height="${150-t}" rx="2" fill="#C97B4A"/>`).join('')}<line x1="36" y1="51" x2="212" y2="51" stroke="#8FA6BC" stroke-dasharray="3 3"/><text x="214" y="54" font-family="IBM Plex Mono" font-size="9" fill="#8FA6BC">avg today</text><line x1="244" y1="70" x2="370" y2="70" stroke="#F4F2ED" stroke-dasharray="3 3"/><text x="372" y="73" font-family="IBM Plex Mono" font-size="9" fill="#F4F2ED">avg Cemova</text><text x="40" y="170" font-family="IBM Plex Mono" font-size="10" fill="#7F97AB">batches today</text><text x="248" y="170" font-family="IBM Plex Mono" font-size="10" fill="#C97B4A">with Cemova: less binder</text></svg>`},
+    {q:'This could give us a two to three year strategic advantage in finding new SCMs.',by:'Cement group',h:'Find and dose the substitutes that will replace fly ash and slag, tailored to your cement blend.',p:'Candidate materials are screened on their chemistry and particle properties, and their performance is predicted in your blend before any lab programme starts. You see which ones are worth testing, and at what dosage.',
+     li:['SCM candidates ranked on predicted performance in your cement or concrete blend','Lower R&D cost per qualified material','A faster route from candidate to qualified material'],
+     widget:true},
+    {q:'This will help us have informed discussions with our concrete suppliers on reducing cost and CO₂.',by:'Construction company',h:'Lower the embodied carbon of your projects with mixes you can trust on site.',p:'Together with your concrete supplier, you can use the tool to design a leaner recipe for your project. The recipe is verified in the lab and in production, and the CO₂ and MKI saved are reported per project. Site performance data feeds back into the model.',
+     li:['Lower CO₂ and MKI per m³, documented per project','Direct contribution to scope 3 targets','Site performance data flows back into the mix design'],
+     svg:`<svg viewBox="0 0 420 180" fill="none"><g stroke="#2E4A66"><rect x="40" y="60" width="120" height="100" rx="2"/><rect x="180" y="30" width="90" height="130" rx="2"/><rect x="290" y="80" width="90" height="80" rx="2"/><line x1="20" y1="160" x2="400" y2="160"/></g><g fill="#2E4A66">${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${56+c*32}" y="${74+r*26}" width="16" height="12"/>`).join('')).join('')}${[0,1,2,3].map(r=>[0,1].map(c=>`<rect x="${196+c*36}" y="${44+r*28}" width="16" height="14"/>`).join('')).join('')}</g><g transform="translate(300,86)"><circle cx="40" cy="40" r="34" stroke="#2E4A66"/><path d="M40 6 A34 34 0 1 1 10 56" stroke="#4A7DA8" stroke-width="3" opacity=".5"/><path d="M40 6 A34 34 0 0 1 72 52" stroke="#C97B4A" stroke-width="3"/><text x="40" y="38" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#F4F2ED">−CO₂</text><text x="40" y="54" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#8FA6BC">per m³</text></g></svg>`}
+  ];
+  const body=$('cbody'),wm=$('cwm'),prog=$('cprog'),tabs=[...document.querySelectorAll('.ctab')];
+  let i=0,timer;
+  function show(n,auto){
+    i=n;tabs.forEach((t,k)=>t.classList.toggle('on',k===n));wm.textContent=['01','02','03'][n];
+    const d=data[n];
+    body.innerHTML=`<div class="fade"><div class="ill">${d.widget?'<div class="mw-chips">'+['Alternative SCM 1','Alternative SCM 2','Alternative SCM 3'].map((n,i)=>`<button class="mw-chip${i==0?' on':''}" data-i="${i}">${n}</button>`).join('')+'</div><div class="mixwidget" data-mode="panel"></div>':d.svg}</div><div><h3>${d.h}</h3><p>${d.p}</p><ul>${d.li.map(x=>`<li><span class="sq"></span>${x}</li>`).join('')}</ul><div class="pcta"><a class="btn btn-ghost" href="#demo">Book a demo <span class="arr">→</span></a></div></div></div><figure class="cq"><p>“${d.q}”</p><figcaption>— ${d.by}</figcaption></figure>`;
+    prog.classList.remove('run');void prog.offsetWidth;if(auto&&!reduced)prog.classList.add('run');
+    const mw=body.querySelector('.mixwidget'); if(mw){const w=mixWidget(mw,'panel');mw.querySelector('.mw-table').style.display='none';body.querySelectorAll('.mw-chip').forEach(c=>c.addEventListener('click',()=>{clearInterval(timer);clearInterval(mw._auto);body.querySelectorAll('.mw-chip').forEach(x=>x.classList.toggle('on',x===c));w.select(+c.dataset.i)}))}
+  }
+  function $(id){return document.getElementById(id)}
+  tabs.forEach(t=>t.addEventListener('click',()=>{clearInterval(timer);show(+t.dataset.i,false)}));
+  show(0,false);
+  const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){o.disconnect();if(reduced)return;show(0,true);timer=setInterval(()=>show((i+1)%3,true),6000)}},{threshold:.4});
+  o.observe($('cpanel'));
+})();
+</script>
+</body>
+</html>
